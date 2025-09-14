@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Залишити відгук — Відкрити у браузері</title>
+  <style>
+    :root{--bg:#000;--card:#0f0f0f;--text:#fff;--muted:#c7c7c7;--accent:#fff}
+    html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:Inter,Helvetica,Arial,sans-serif}
+    .wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:28px;box-sizing:border-box}
+    .card{width:100%;max-width:520px;background:var(--card);border-radius:12px;padding:24px;box-sizing:border-box;box-shadow:0 6px 24px rgba(0,0,0,0.6);text-align:center}
+    h1{margin:0 0 8px;font-size:20px}
+    p.lead{margin:0 0 18px;color:var(--muted);font-size:15px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:12px}
+    .btn{display:inline-block;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:700;cursor:pointer;border:0;background:var(--accent);color:#000}
+    .btn.ghost{background:transparent;color:var(--muted);border:1px solid rgba(255,255,255,0.06)}
+    .instr{margin-top:16px;text-align:left;background:#090909;padding:12px;border-radius:10px;color:var(--muted);font-size:14px;line-height:1.4}
+    .qr{margin-top:12px}
+    .small{font-size:13px;color:var(--muted);margin-top:10px}
+    .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:#111;padding:10px 14px;border-radius:10px;color:var(--muted);display:none}
+    a.copy{color:var(--muted);text-decoration:underline;cursor:pointer}
+    .link-box{word-break:break-all;background:#040404;padding:8px;border-radius:8px;margin-top:10px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" role="main">
+      <h1>Підтримаєте нас — залиште відгук</h1>
+      <p class="lead">Натисніть кнопку нижче — ми відкриємо сторінку відгуків у звичайному браузері (Safari/Chrome). Якщо Instagram не дозволяє — користуйтеся копіюванням або QR-кодом.</p>
+
+      <div class="actions">
+        <a id="openBtn" class="btn" href="https://g.page/r/CQtzkiS7Dvy3EAE/review" target="_blank" rel="noopener noreferrer">Відкрити у браузері</a>
+        <button id="copyBtn" class="btn ghost" type="button">Скопіювати посилання</button>
+      </div>
+
+      <div class="qr" id="qrContainer" aria-hidden="true">
+        <p class="small">Скануйте QR-код, щоб відкрити у браузері прямо з камери:</p>
+        <img id="qrImg" alt="QR-код" src="" width="180" height="180" style="border-radius:12px;margin-top:8px">
+      </div>
+
+      <div class="link-box" id="linkBox">https://g.page/r/CQtzkiS7Dvy3EAE/review</div>
+
+      <div class="instr" id="instrBox" style="display:none">
+        <strong>Якщо ви в Instagram (вбудований переглядач):</strong>
+        <ul style="margin:8px 0 0 18px;padding:0">
+          <li>Натисніть «Відкрити у браузері» — якщо нічого не сталося, натисніть і утримуйте кнопку та оберіть «Open in Safari» / «Відкрити у браузері».</li>
+          <li>Або натисніть ⋯ (три крапки) у верхньому правому куті вбудованого в Instagram переглядача → «Open in Browser» / «Відкрити у браузері».</li>
+          <li>Якщо нічого не допомагає — натисніть «Скопіювати посилання» і вставте у Chrome/Safari вручну.</li>
+        </ul>
+      </div>
+
+      <p class="small" style="margin-top:14px">Порада для сторіс: додайте підпис «Натисніть кнопку → потім Open in Browser» або додайте QR-код як зображення у сторіс — багато користувачів просто сканують.</p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Скопійовано!</div>
+
+<script>
+(function(){
+  const link = "https://g.page/r/CQtzkiS7Dvy3EAE/review";
+  const openBtn = document.getElementById('openBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const qrImg = document.getElementById('qrImg');
+  const instrBox = document.getElementById('instrBox');
+  const toast = document.getElementById('toast');
+
+  // Показати інструкції, якщо ми в in-app браузері (Instagram / Facebook)
+  const ua = navigator.userAgent || navigator.vendor || window.opera || "";
+  const inApp = /Instagram|FBAN|FBAV|FBIOS|FB_IAB/i.test(ua);
+  if (inApp) {
+    instrBox.style.display = 'block';
+  }
+
+  // Створити QR через Google Chart API (працює у більшості випадків)
+  try {
+    qrImg.src = 'https://chart.googleapis.com/chart?chs=300x300&cht=qr&chl=' + encodeURIComponent(link);
+  } catch(e){ /* ignore */ }
+
+  // Коли користувач кликає кнопку — робимо user-gesture відкриття у новій вкладці.
+  openBtn.addEventListener('click', function(e){
+    // деякі in-app браузери блокують автоматичні переходи — але відкриття через click частіше спрацьовує
+    // відкриваємо у _blank
+    try {
+      var newWin = window.open(link, '_blank');
+      if (newWin) {
+        // успіх — просто закінчуємо
+        return;
+      }
+    } catch(err){ /* popup blocked */ }
+
+    // fallback: перенаправляємо у поточному вікні (може залишитись in-app)
+    window.location.href = link;
+  });
+
+  // Кнопка копіювання
+  copyBtn.addEventListener('click', function() {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link).then(showToast);
+    } else {
+      // fallback
+      const ta = document.createElement('textarea');
+      ta.value = link;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(); } catch(e){ alert('Скопіюйте вручну: ' + link); }
+      ta.remove();
+    }
+  });
+
+  function showToast(){
+    toast.style.display = 'block';
+    setTimeout(()=>{ toast.style.display = 'none'; }, 1500);
+  }
+
+})();
+</script>
+</body>
+</html>
